@@ -980,6 +980,16 @@
     font-size: 20px !important;
 }
 
+/* Estilos para ordenar tabla de comentarios */
+.comment-table thead th {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s;
+}
+.comment-table thead th:hover {
+    background-color: #333333;
+}
+
     </style>
 </head>
 <body>
@@ -1235,9 +1245,14 @@
                             <label for="comentFechaFin" style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.4px;">Hasta:</label>
                             <input type="date" id="comentFechaFin">
                             <button class="btn-copy-sm" id="btnCopiarComentariosPNG">
-                                <span class="icon">📋</span>
-                                <span>Copiar PNG</span>
-                            </button>
+    <span class="icon">📋</span>
+    <span>Copiar PNG</span>
+</button>
+<!-- NUEVO BOTÓN DE EXCEL -->
+<button class="btn-copy-sm" id="btnExportarExcel" style="background: #198754; color: white; border-color: #198754;">
+    <span class="icon">📊</span>
+    <span>Exportar Excel</span>
+</button>
                         </div>
                     </div>
 
@@ -1988,6 +2003,8 @@ var periodosDisponibles = { meses: [], semanas: [] };
 var alertasGlobales = [];
 var recuperacionesGlobales = [];
 var comentariosCache = [];
+var sortColumnComentarios = "";
+var sortDirectionComentarios = "asc"; // 'asc' o 'desc'
 var soloCompletas = false;
 
 var areasSeleccionadas = ["SAC"]; 
@@ -3033,6 +3050,31 @@ function renderComentarios() {
     if (filtro === "si") filtrados = enRango.filter(function(c){ return c.aplicaAsesor === "Sí"; });
     else if (filtro === "no") filtrados = enRango.filter(function(c){ return c.aplicaAsesor === "No"; });
 
+    // --- LÓGICA DE ORDENAMIENTO ---
+    if (sortColumnComentarios !== "") {
+        filtrados.sort(function(a, b) {
+            var valA, valB;
+            
+            switch (sortColumnComentarios) {
+                case "fecha": valA = a.fecha; valB = b.fecha; break;
+                case "hora": valA = a.hora; valB = b.hora; break;
+                case "agente": valA = (a.agente || "").toLowerCase(); valB = (b.agente || "").toLowerCase(); break;
+                case "idUsuario": valA = (a.idUsuario || "").toLowerCase(); valB = (b.idUsuario || "").toLowerCase(); break;
+                case "supervisor": valA = (a.supervisor || "").toLowerCase(); valB = (b.supervisor || "").toLowerCase(); break;
+                case "skill": valA = (a.skill || "").toLowerCase(); valB = (b.skill || "").toLowerCase(); break;
+                case "comentario": valA = (a.comentario || "").toLowerCase(); valB = (b.comentario || "").toLowerCase(); break;
+                case "nota": valA = a.nota; valB = b.nota; break;
+                case "categoria": valA = a.categoriaComentario.texto; valB = b.categoriaComentario.texto; break;
+                case "aplica": valA = a.aplicaAsesor; valB = b.aplicaAsesor; break;
+                default: return 0;
+            }
+
+            if (valA < valB) return sortDirectionComentarios === "asc" ? -1 : 1;
+            if (valA > valB) return sortDirectionComentarios === "asc" ? 1 : -1;
+            return 0;
+        });
+    }
+
     if (filtrados.length === 0) {
         commentTableContainerEl.innerHTML = '<div class="comment-empty">Sin comentarios con los filtros aplicados</div>';
         renderTopAsesoresAplica();
@@ -3040,18 +3082,26 @@ function renderComentarios() {
         return;
     }
 
+    // Función auxiliar para dibujar las flechas
+    function getSortIcon(colName) {
+        if (sortColumnComentarios === colName) {
+            return sortDirectionComentarios === "asc" ? " ▲" : " ▼";
+        }
+        return "";
+    }
+
     var html = '<table class="comment-table" id="commentTable">';
     html += '<thead><tr>';
-    html += '<th style="width:110px;">Fecha</th>';
-    html += '<th style="width:80px;">Hora</th>';
-    html += '<th style="width:170px;">Agente</th>';
-    html += '<th style="width:130px;">ID Usuario</th>';
-    html += '<th style="width:150px;">Supervisor</th>';
-    html += '<th style="width:120px;">Skill</th>';
-    html += '<th>Comentario</th>';
-    html += '<th style="width:100px;">Nota</th>';
-    html += '<th style="width:140px;">Categoría</th>';
-    html += '<th style="width:120px;">Aplica asesor</th>';
+    html += '<th style="width:110px;" onclick="sortCommentTable(\'fecha\')">Fecha' + getSortIcon("fecha") + '</th>';
+    html += '<th style="width:80px;" onclick="sortCommentTable(\'hora\')">Hora' + getSortIcon("hora") + '</th>';
+    html += '<th style="width:170px;" onclick="sortCommentTable(\'agente\')">Agente' + getSortIcon("agente") + '</th>';
+    html += '<th style="width:130px;" onclick="sortCommentTable(\'idUsuario\')">ID Usuario' + getSortIcon("idUsuario") + '</th>';
+    html += '<th style="width:150px;" onclick="sortCommentTable(\'supervisor\')">Supervisor' + getSortIcon("supervisor") + '</th>';
+    html += '<th style="width:120px;" onclick="sortCommentTable(\'skill\')">Skill' + getSortIcon("skill") + '</th>';
+    html += '<th onclick="sortCommentTable(\'comentario\')">Comentario' + getSortIcon("comentario") + '</th>';
+    html += '<th style="width:100px;" onclick="sortCommentTable(\'nota\')">Nota' + getSortIcon("nota") + '</th>';
+    html += '<th style="width:140px;" onclick="sortCommentTable(\'categoria\')">Categoría' + getSortIcon("categoria") + '</th>';
+    html += '<th style="width:120px;" onclick="sortCommentTable(\'aplica\')">Aplica asesor' + getSortIcon("aplica") + '</th>';
     html += '</tr></thead><tbody>';
 
     for (var j = 0; j < filtrados.length; j++) {
@@ -5948,7 +5998,67 @@ function renderGraficoDetractores() {
     }
 }
 
+// Función global para ordenar la tabla al hacer clic en los encabezados
+window.sortCommentTable = function(col) {
+    if (sortColumnComentarios === col) {
+        // Si ya estamos ordenando por esta columna, cambiamos la dirección
+        sortDirectionComentarios = sortDirectionComentarios === "asc" ? "desc" : "asc";
+    } else {
+        // Si es una columna nueva, ordenamos ascendente por defecto
+        sortColumnComentarios = col;
+        sortDirectionComentarios = "asc";
+    }
+    renderComentarios();
+};
 
+// Lógica para descargar la tabla en Excel
+var btnExportarExcel = document.getElementById("btnExportarExcel");
+if (btnExportarExcel) {
+    btnExportarExcel.addEventListener("click", function() {
+        var table = document.getElementById("commentTable");
+        if (!table) {
+            alert("No hay datos en la tabla para exportar. Asegúrate de tener filtros aplicados que muestren resultados.");
+            return;
+        }
+
+        var data = [];
+        var headers = [];
+        
+        // Extraer los encabezados (limpiando las flechas de ordenamiento)
+        var ths = table.querySelectorAll("thead th");
+        for (var i = 0; i < ths.length; i++) {
+            headers.push(ths[i].innerText.replace(/[▲▼]/g, '').trim());
+        }
+        data.push(headers);
+
+        // Extraer las filas (solo las que están visibles en la tabla actual)
+        var rows = table.querySelectorAll("tbody tr");
+        for (var i = 0; i < rows.length; i++) {
+            var row = [];
+            var tds = rows[i].querySelectorAll("td");
+            for (var j = 0; j < tds.length; j++) {
+                row.push(tds[j].innerText.trim());
+            }
+            data.push(row);
+        }
+
+        // Crear el archivo con SheetJS
+        var ws = XLSX.utils.aoa_to_sheet(data);
+        
+        // Ajustar el ancho de las columnas
+        var wscols = [
+            {wch: 12}, {wch: 8}, {wch: 25}, {wch: 15}, {wch: 20}, {wch: 15}, {wch: 60}, {wch: 8}, {wch: 25}, {wch: 15}
+        ];
+        ws['!cols'] = wscols;
+
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Comentarios");
+        
+        // Generar el nombre del archivo con la fecha actual
+        var fechaArchivo = new Date().toISOString().split('T')[0];
+        XLSX.writeFile(wb, "Comentarios_tNPS_" + fechaArchivo + ".xlsx");
+    });
+}
 
     // --- AQUÍ TERMINA EL CÓDIGO QUE DEBES PEGAR ---
 
