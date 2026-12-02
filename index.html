@@ -1787,40 +1787,74 @@
         return { key: kM, label: meses[m - 1] + " " + y, sortKey: kM };
     }
 
-    function clasificarComentario(comentario) {
-        if (!comentario) return { texto: "Sin clasificación", clase: "cat-otro", key: "otro" };
+    function clasificarComentario(comentario, notaNum) {
+    if (!comentario) return { texto: "Sin clasificación", clase: "cat-otro", key: "otro" };
 
-        var c = String(comentario).toLowerCase();
-        if (c.normalize) c = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-        var kwVisita = ["tecnico", "técnico", "cuadrilla", "instalac", "reparad", "visita", "router", "modem", "no vino", "no llego", "revision tecnica", "agenda de tecnico", "no llegan los tecnicos", "mala atencion x parte de los tecnicos", "mala atencion de los tecnicos"];
-        for (var k = 0; k < kwVisita.length; k++) { if (c.indexOf(kwVisita[k]) !== -1) return { texto: "Visita técnica", clase: "cat-visita", key: "visita" }; }
-
-        var kwCobros = ["cobr", "factur", "mora", "pago", "pagando", "saldo", "precio", "costo", "dinero", "recibo", "cargo", "recarg", "plan ", "paquete", "deuda", "cobro indebido", "cobran de mas", "me han cobrado", "me cobraron", "pago doble", "pague 2 veces", "cobros sin previo aviso", "me subieron el precio", "subieron el precio"];
-        for (var i = 0; i < kwCobros.length; i++) { if (c.indexOf(kwCobros[i]) !== -1) return { texto: "Cobros en factura", clase: "cat-cobros", key: "cobros" }; }
-
-        if (c.indexOf("atencion es buena") !== -1 || c.indexOf("atencion super buena") !== -1 || c.indexOf("servicio no tanto") !== -1 || c.indexOf("servicio mal") !== -1 || c.indexOf("pero el servicio") !== -1) { return { texto: "Falta resolución", clase: "cat-resolucion", key: "resolucion" }; }
-
-        var kwAsesor = ["asesor", "operador", "agente", "chat", "atencion", "atención", "tiempo de espera", "espera", "tardanza", "no responden", "no contestan", "mediocre", "capacitar", "ignorancia", "no lee", "no entiende", "malisimo", "remalos", "hacen lo que quieren", "trato", "no me dijo", "no me explico", "respuestas tardias", "informacion clara", "no se me atendio", "manera adecuada", "no me dijo nada", "no tuve la respuesta adecuada", "respuestas sin", "precisa", "poco precisas", "actitud", "pesimo servicio al cliente", "no me atendieron", "desatendieron", "no ayudan", "puchando cada opcion", "evadiendo", "evaden", "respuestas de script", "respuestas cortantes", "nada personalizadas", "no me dieron seguimiento", "sin seguimiento", "no le dan prioridad", "sin prioridad", "no fue nada util", "no sabe dar informacion", "no atendio"];
-        for (var j = 0; j < kwAsesor.length; j++) { if (c.indexOf(kwAsesor[j]) !== -1) return { texto: "Mala atención de asesor", clase: "cat-asesor", key: "asesor" }; }
-
-        var kwInternet = ["internet", "señal", "senal", "wifi", "datos", "navega", "conexion", "velocidad", "lento", "mb", "gb", "inestable", "red ", " red", "red.", "inter ", " inter", "caida de red", "sin red", "falla de red", "fallo", "falla de internet", "sin internet", "no tengo internet", "mala señal", "mala senal", "poca señal", "poca senal", "intermitencia", "se desconecta", "cortes de internet"];
-        for (var m = 0; m < kwInternet.length; m++) { if (c.indexOf(kwInternet[m]) !== -1) return { texto: "Falla de Internet", clase: "cat-internet", key: "internet" }; }
-
-        var kwCable = ["cable", "televis", "tv ", " tv", "canal", "decodificador", "cable tv", "sin cable", "no hay cable", "se va el cable", "problemas con el cable", "falla la television"];
-        for (var l = 0; l < kwCable.length; l++) { if (c.indexOf(kwCable[l]) !== -1) return { texto: "Falla Cable", clase: "cat-cable", key: "cable" }; }
-
-        var kwResolucion = ["resoluc", "solucion", "no sirve", "falla", "fallando", "report", "meses", "semanas", "dias", "esperando", "solvent", "decepcion", "queja", "problema", "inconveniente", "no funciona", "mal servicio", "caido", "se cae", "desconecta", "intermitente", "no recibo", "sin servicio", "pesimo servicio", "irregular", "no dan solucion", "no resuelven", "no han resuelto", "no solucionaron", "no hubo solucion", "no hubo resolucion", "falta resolucion", "no me resolvieron", "no me ayudaron", "no obtuve solucion", "no hay solucion", "no me dieron respuesta", "sigue sin resolucion", "tiempo de estar reportando", "reportando el caso", "no me solventaron", "mucho tiempo esperando", "llevo tiempo", "llevo mucho tiempo", "sigue igual", "sigue fallando", "problema recurrente", "no se ha resuelto", "pendiente de resolucion", "no resuelto", "esperando respuesta", "esperando solucion"];
-        for (var n = 0; n < kwResolucion.length; n++) { if (c.indexOf(kwResolucion[n]) !== -1) return { texto: "Falta resolución", clase: "cat-resolucion", key: "resolucion" }; }
-
-        var kwCierre = ["cerro", "cerrar", "colg", "cort", "finaliz", "dejo a medias", "dejo en visto", "no termino", "termino sin", "cerraron el chat", "me cerro el chat", "no hubo respuesta", "sin respuesta", "no me respondieron", "nunca me respondieron", "no contestaron"];
-        for (var o = 0; o < kwCierre.length; o++) { if (c.indexOf(kwCierre[o]) !== -1) return { texto: "Cierre de interacción sin respuesta", clase: "cat-cierre", key: "cierre" }; }
-
-        var kwAbandono = ["abandon", "retir", "no tengo tiempo", "no quiero continuar", "me voy", "no deseo continuar", "corte la llamada", "ya no quiero seguir", "no puedo seguir con la encuesta"];
-        for (var p = 0; p < kwAbandono.length; p++) { if (c.indexOf(kwAbandono[p]) !== -1) return { texto: "Interacción abandonada", clase: "cat-abandonada", key: "abandonada" }; }
-
+    // NUEVA REGLA: Si la nota es de 7 a 10 (Pasivo o Promotor), no lo clasificamos como queja
+    if (notaNum !== undefined && notaNum !== null && notaNum >= 7) {
         return { texto: "Sin clasificación", clase: "cat-otro", key: "otro" };
     }
+
+    var c = String(comentario).toLowerCase();
+    if (c.normalize) c = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    // FILTRO POSITIVO: Si el comentario tiene elogios claros, no es queja.
+    var kwPositivas = ["excelente", "buena ", "buen ", "amable", "rapido", "rapida", "soluciono", "solventaron", "resolvio", "entendible", "atentos", "gracias", "satisfecho", "bien ", "felicitar", "felicitaciones", "maravilloso", "perfecto", "buena atencion", "buen servicio", "me ayudaron mucho", "me solvento inmediatamente", "muy amables", "trato amable"];
+    for (var p = 0; p < kwPositivas.length; p++) {
+        if (c.indexOf(kwPositivas[p]) !== -1) {
+            return { texto: "Sin clasificación", clase: "cat-otro", key: "otro" };
+        }
+    }
+
+    var kwVisita = ["tecnico", "técnico", "cuadrilla", "instalac", "reparad", "visita", "router", "modem", "no vino", "no llego", "revision tecnica", "agenda de tecnico", "no llegan los tecnicos", "mala atencion x parte de los tecnicos", "mala atencion de los tecnicos"];
+    for (var k = 0; k < kwVisita.length; k++) { if (c.indexOf(kwVisita[k]) !== -1) return { texto: "Visita técnica", clase: "cat-visita", key: "visita" }; }
+
+    var kwCobros = ["cobr", "factur", "mora", "pago", "pagando", "saldo", "precio", "costo", "dinero", "recibo", "cargo", "recarg", "plan ", "paquete", "deuda", "cobro indebido", "cobran de mas", "me han cobrado", "me cobraron", "pago doble", "pague 2 veces", "cobros sin previo aviso", "me subieron el precio", "subieron el precio"];
+    for (var i = 0; i < kwCobros.length; i++) { if (c.indexOf(kwCobros[i]) !== -1) return { texto: "Cobros en factura", clase: "cat-cobros", key: "cobros" }; }
+
+    // ASEOSR: Quitamos palabras ambiguas ("trato", "atencion" solas) y usamos frases negativas explícitas
+    var kwAsesor = ["asesor", "operador", "agente", "tiempo de espera", "espera", "tardanza", "no responden", "no contestan", "mediocre", "capacitar", "ignorancia", "no lee", "no entiende", "malisimo", "remalos", "hacen lo que quieren", "mal trato", "trato pesimo", "trato malo", "no me dijo", "no me explico", "respuestas tardias", "no se me atendio", "no me dijo nada", "no tuve la respuesta adecuada", "respuestas sin", "poco precisas", "actitud", "pesimo servicio al cliente", "no me atendieron", "desatendieron", "no ayudan", "puchando cada opcion", "evadiendo", "evaden", "respuestas de script", "respuestas cortantes", "nada personalizadas", "no me dieron seguimiento", "sin seguimiento", "no le dan prioridad", "sin prioridad", "no fue nada util", "no sabe dar informacion", "no atendio", "mala atencion", "pesima atencion", "atencion pesima", "lenta atencion"];
+    for (var j = 0; j < kwAsesor.length; j++) { if (c.indexOf(kwAsesor[j]) !== -1) return { texto: "Mala atención de asesor", clase: "cat-asesor", key: "asesor" }; }
+
+    var kwInternet = ["internet", "señal", "senal", "wifi", "datos", "navega", "conexion", "velocidad", "lento", "mb", "gb", "inestable", "red ", " red", "red.", "inter ", " inter", "caida de red", "sin red", "falla de red", "fallo", "falla de internet", "sin internet", "no tengo internet", "mala señal", "mala senal", "poca señal", "poca senal", "intermitencia", "se desconecta", "cortes de internet"];
+    for (var m = 0; m < kwInternet.length; m++) { if (c.indexOf(kwInternet[m]) !== -1) return { texto: "Falla de Internet", clase: "cat-internet", key: "internet" }; }
+
+    var kwCable = ["cable", "televis", "tv ", " tv", "canal", "decodificador", "cable tv", "sin cable", "no hay cable", "se va el cable", "problemas con el cable", "falla la television"];
+    for (var l = 0; l < kwCable.length; l++) { if (c.indexOf(kwCable[l]) !== -1) return { texto: "Falla Cable", clase: "cat-cable", key: "cable" }; }
+
+    // RESOLUCIÓN: Quitamos "solvent" solo, usamos "no solvent", "sin solvent"
+    var kwResolucion = ["resoluc", "solucion", "no sirve", "falla", "fallando", "meses", "semanas", "dias", "esperando", "no solvent", "sin solvent", "decepcion", "queja", "problema con", "muchos problemas", "inconveniente", "no funciona", "mal servicio", "caido", "se cae", "desconecta", "intermitente", "no recibo", "sin servicio", "pesimo servicio", "irregular", "no dan solucion", "no resuelven", "no han resuelto", "no solucionaron", "no hubo solucion", "no hubo resolucion", "falta resolucion", "no me resolvieron", "no me ayudaron", "no obtuve solucion", "no hay solucion", "no me dieron respuesta", "sigue sin resolucion", "tiempo de estar reportando", "reportando el caso", "no me solventaron", "mucho tiempo esperando", "llevo tiempo", "llevo mucho tiempo", "sigue igual", "sigue fallando", "problema recurrente", "no se ha resuelto", "pendiente de resolucion", "no resuelto", "esperando respuesta", "esperando solucion", "me solvento inmediatamente"];
+    for (var n = 0; n < kwResolucion.length; n++) { if (c.indexOf(kwResolucion[n]) !== -1) return { texto: "Falta resolución", clase: "cat-resolucion", key: "resolucion" }; }
+
+    var kwCierre = ["cerro", "cerrar", "colg", "cort", "finaliz", "dejo a medias", "dejo en visto", "no termino", "termino sin", "cerraron el chat", "me cerro el chat", "no hubo respuesta", "sin respuesta", "no me respondieron", "nunca me respondieron", "no contestaron"];
+    for (var o = 0; o < kwCierre.length; o++) { if (c.indexOf(kwCierre[o]) !== -1) return { texto: "Cierre de interacción sin respuesta", clase: "cat-cierre", key: "cierre" }; }
+
+    var kwAbandono = ["abandon", "retir", "no tengo tiempo", "no quiero continuar", "me voy", "no deseo continuar", "corte la llamada", "ya no quiero seguir", "no puedo seguir con la encuesta"];
+    for (var p2 = 0; p2 < kwAbandono.length; p2++) { if (c.indexOf(kwAbandono[p2]) !== -1) return { texto: "Interacción abandonada", clase: "cat-abandonada", key: "abandonada" }; }
+
+    return { texto: "Sin clasificación", clase: "cat-otro", key: "otro" };
+}
+
+function clasificarAplicaAsesor(comentario, notaNum) {
+    if (!comentario) return "No";
+    
+    if (notaNum !== undefined && notaNum !== null && notaNum >= 7) return "No";
+
+    var c = String(comentario).toLowerCase();
+    if (c.normalize) c = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    var kwPositivas = ["excelente", "buena ", "buen ", "amable", "rapido", "rapida", "soluciono", "solventaron", "resolvio", "entendible", "atentos", "gracias", "satisfecho", "bien ", "felicitar", "felicitaciones", "buena atencion", "buen servicio"];
+    for (var p = 0; p < kwPositivas.length; p++) {
+        if (c.indexOf(kwPositivas[p]) !== -1) return "No";
+    }
+
+    var cat = clasificarComentario(comentario, notaNum);
+    if (cat.key === "asesor") return "Sí";
+    
+    var kwAsesor = ["atencion al cliente","pesima atencion","mala atencion","atencion pesima","no me atendieron","no atendieron","me atendieran","para que me atendieran","tiempo de espera","esperar 5 horas","esperar 3 horas","5 horas para","3 horas para","4 hrs","3 hrs","5 hrs","espere mas de 3","espere mas de 5","espere mas de 2","no contestaron","no contesto","no me contestaron","no me respondieron","no hubo respuesta","sin respuesta","tiempo de respuesta","tiempo en responder","no resolvieron, espere","me cerraron el chat","cerraron el chat","cerrar el chat","cierre el chat","cerrando el chat","evadiendo","evaden","evadir con","respuestas de script","resolucion de sus procedimientos","estan evadiendo","no me dieron mas opciones","no me dieron el seguimiento","no le dan prioridad","sin prioridad","asesor","ejecutivo","agente","los agentes","respuestas cortantes","cortantes","nada personalizadas","personalizadas","puchando cada opcion","llevo todo el dia esperando","que esperan que les califique","seguimiento adecuado","desatendieron","no me ayudaron","no ayudan","no contestaron mi duda","capacitar", "no han dado respuesta", "no hubo claridad", "no me esta ayudando", "le estoy preguntando", "remalos", "malisimo", "hacen lo que quieren", "no saben", "no tienen idea", "operador mediocre", "mediocre", "respuestas sin informacion", "informacion clara", "no tuve la respuesta adecuada", "no me dijo nada", "no dijo nada", "respuestas tardias", "tardanza", "no responden", "no contestan", "no me explico", "no lee", "no entiende"];
+    for (var i = 0; i < kwAsesor.length; i++) { if (c.indexOf(kwAsesor[i]) !== -1) return "Sí"; }
+    return "No";
+}
 
     function clasificarAplicaAsesor(comentario) {
         if (!comentario) return "No";
@@ -2643,12 +2677,12 @@ function agregarYRenderizar() {
         // FILTRO MULTI-SELECT DE SKILL
         if (skillsSeleccionados.length > 0 && skillsSeleccionados.indexOf(f.skill) === -1) continue;
 
-        // FILTRO MULTI-SELECT DE SUPERVISOR (Sin exclusiones por defecto)
+        // FILTRO MULTI-SELECT DE SUPERVISOR
         if (supervisoresSeleccionados.length > 0 && supervisoresSeleccionados.indexOf(f.supervisor) === -1) {
             continue;
         }
 
-        // FILTRO MULTI-SELECT DE ÁREA (Cambiado a igualdad exacta para no mezclar SAC con SAC-CORP)
+        // FILTRO MULTI-SELECT DE ÁREA
         if (areasOk.length > 0) {
             var okA = false;
             for (var a = 0; a < areasOk.length; a++) {
@@ -2657,8 +2691,8 @@ function agregarYRenderizar() {
             if (!okA) continue;
         }
 
-        // if (agentesExcluidos.size > 0 && agentesExcluidos.has(f.operadorLower)) continue;
-if (filtroAsesorNormLocal !== "" && f.operadorNorm !== filtroAsesorNormLocal) continue;
+        if (agentesExcluidos.size > 0 && agentesExcluidos.has(f.operadorLower)) continue;
+        if (filtroAsesorNormLocal !== "" && f.operadorNorm !== filtroAsesorNormLocal) continue;
 
         if (sites.length > 0) {
             var okS = false;
@@ -2672,7 +2706,8 @@ if (filtroAsesorNormLocal !== "" && f.operadorNorm !== filtroAsesorNormLocal) co
         }
 
         if (filtroCategoriaActivaKey !== "") {
-            var catTemp = clasificarComentario(f.comments);
+            // CAMBIO APLICADO AQUÍ: Pasamos la nota
+            var catTemp = clasificarComentario(f.comments, f.notaNum);
             if (catTemp.key !== filtroCategoriaActivaKey) continue;
         }
 
@@ -2708,8 +2743,9 @@ if (filtroAsesorNormLocal !== "" && f.operadorNorm !== filtroAsesorNormLocal) co
                 hora: f.hora,
                 comentario: f.comments,
                 nota: f.notaNum,
-                aplicaAsesor: clasificarAplicaAsesor(f.comments),
-                categoriaComentario: clasificarComentario(f.comments)
+                // CAMBIOS APLICADOS AQUÍ: Pasamos la nota
+                aplicaAsesor: clasificarAplicaAsesor(f.comments, f.notaNum),
+                categoriaComentario: clasificarComentario(f.comments, f.notaNum)
             });
         }
     }
@@ -2731,26 +2767,24 @@ if (filtroAsesorNormLocal !== "" && f.operadorNorm !== filtroAsesorNormLocal) co
         gaugesRowEl.appendChild(emptyEl);
     } else {
         var fragment = document.createDocumentFragment();
-var canvases = [];
-if (totalGeneral.total > 0) {
-    var tnpsGen = ((totalGeneral.pro - totalGeneral.det) / totalGeneral.total) * 100;
-    var pasGen = totalGeneral.total - totalGeneral.pro - totalGeneral.det;
-    // Se pasan los valores: pro, pas, det
-    var itemGen = crearItemGauge("tNPS General", totalGeneral.total + " encuestas", totalGeneral.pro, pasGen, totalGeneral.det);
-    fragment.appendChild(itemGen.item);
-    canvases.push({ canvas: itemGen.canvas, tnps: tnpsGen });
-}
-for (var si = 0; si < sitesList.length; si++) {
-    var siteName = sitesList[si];
-    var dataS = porSite[siteName];
-    if (dataS.total === 0) continue;
-    var tnps = ((dataS.pro - dataS.det) / dataS.total) * 100;
-    var pasSite = dataS.total - dataS.pro - dataS.det;
-    // Se pasan los valores: pro, pas, det
-    var itemSite = crearItemGauge(siteName, dataS.total + " encuestas", dataS.pro, pasSite, dataS.det);
-    fragment.appendChild(itemSite.item);
-    canvases.push({ canvas: itemSite.canvas, tnps: tnps });
-}
+        var canvases = [];
+        if (totalGeneral.total > 0) {
+            var tnpsGen = ((totalGeneral.pro - totalGeneral.det) / totalGeneral.total) * 100;
+            var pasGen = totalGeneral.total - totalGeneral.pro - totalGeneral.det;
+            var itemGen = crearItemGauge("tNPS General", totalGeneral.total + " encuestas", totalGeneral.pro, pasGen, totalGeneral.det);
+            fragment.appendChild(itemGen.item);
+            canvases.push({ canvas: itemGen.canvas, tnps: tnpsGen });
+        }
+        for (var si = 0; si < sitesList.length; si++) {
+            var siteName = sitesList[si];
+            var dataS = porSite[siteName];
+            if (dataS.total === 0) continue;
+            var tnps = ((dataS.pro - dataS.det) / dataS.total) * 100;
+            var pasSite = dataS.total - dataS.pro - dataS.det;
+            var itemSite = crearItemGauge(siteName, dataS.total + " encuestas", dataS.pro, pasSite, dataS.det);
+            fragment.appendChild(itemSite.item);
+            canvases.push({ canvas: itemSite.canvas, tnps: tnps });
+        }
         gaugesRowEl.appendChild(fragment);
         for (var ci = 0; ci < canvases.length; ci++) {
             var cch = canvases[ci];
@@ -2760,18 +2794,18 @@ for (var si = 0; si < sitesList.length; si++) {
     }
 
     renderGraficoBarras();
-    renderGraficoLinealSites(); // <--- AGREGA ESTA LÍNEA
+    renderGraficoLinealSites(); // <-- Asegúrate de tener esta línea si agregaste el gráfico de líneas
     renderGraficoBarSkills();
     renderGraficoAlertas();
     renderGraficoRecuperacion();
+    renderGraficoReincidencia(); // <-- Asegúrate de tener esta línea
+    renderGraficoDetractores(); // <-- Asegúrate de tener esta línea
     renderTop5Agentes();
     renderComentarios(); 
     renderTopAsesoresAplica();
     renderEncuestasPorAsesor();
     actualizarSitesPromedios();
     renderPromedios();
-    renderGraficoReincidencia();
-    renderGraficoDetractores(); // <--- AGREGA ESTA LÍNEA
 }
 
 function crearItemGauge(nombre, subtitulo, pro, pas, det) {
@@ -2926,7 +2960,9 @@ function renderGraficoCategoriasComentarios() {
     var conteo = {};
     for (var i = 0; i < enRango.length; i++) {
         var cat = enRango[i].categoriaComentario;
-        if (!cat) cat = clasificarComentario(enRango[i].comentario);
+        // CAMBIO APLICADO AQUÍ: Pasamos la nota como respaldo si no tiene categoría
+        if (!cat) cat = clasificarComentario(enRango[i].comentario, enRango[i].nota);
+        
         if (!conteo[cat.key]) conteo[cat.key] = { label: cat.texto, count: 0, key: cat.key };
         conteo[cat.key].count++;
     }
@@ -3017,11 +3053,12 @@ function renderGraficoCategoriasComentarios() {
             },
             scales: {
                 x: { beginAtZero: true, grid: { color: '#F0F0F0' }, ticks: { precision: 0 } },
-                y: { grid: { display: false }, ticks: { font: { weight: '600', size: 11 } } }
+                y: { grid: { display: false }, ticks: { font: { weight: '600', size: 11 }, autoSkip: false } }
             }
         }
     });
 }
+
 function renderComentarios() {
     var filtro = filtroAplicaEl.value;
     var fi = comentFechaInicioEl.value;
@@ -4739,10 +4776,7 @@ function renderTablaPromedios(container, lista) {
     var keys = Object.keys(datosPorPeriodo).sort(function(a, b){ return datosPorPeriodo[a].sortKey < datosPorPeriodo[b].sortKey ? -1 : 1; });
     if (keys.length === 0) { chartLinealSitesEmptyEl.style.display = "flex"; return; }
 
-    // 2. OMITIR LA ÚLTIMA HORA
-    if (keys.length > 1) {
-        keys.pop();
-    }
+    // NOTA: Se ha eliminado el keys.pop() para que se muestren TODAS las horas
 
     // 3. Armar los datos
     var labels = keys.map(function(k) { return datosPorPeriodo[k].label; });
@@ -4761,16 +4795,14 @@ function renderTablaPromedios(container, lista) {
     }
 
     // --- LÓGICA DE PUNTOS Y ETIQUETAS ---
-    
-    // 1. Colores base para TODOS los puntos
     var bgColorsSA = [];
     var bgColorsSE = [];
 
     for(var i = 0; i < dataSantaAna.length; i++) {
         if (dataSantaAna[i] !== null) {
-            bgColorsSA.push(dataSantaAna[i] >= 75 ? "#28A745" : "#DC3545"); // Verde si es >= 75, Rojo si es < 75
+            bgColorsSA.push(dataSantaAna[i] >= 75 ? "#28A745" : "#DC3545"); 
         } else {
-            bgColorsSA.push("#0D6EFD"); // Color por defecto si no hay dato
+            bgColorsSA.push("#0D6EFD"); 
         }
     }
 
@@ -4782,25 +4814,20 @@ function renderTablaPromedios(container, lista) {
         }
     }
 
-    // 2. Encontrar los 2 puntos más bajos de cada serie (para las etiquetas)
     var lowestSA = [];
     var lowestSE = [];
     
     for (var i = 0; i < dataSantaAna.length; i++) {
-        if (dataSantaAna[i] !== null) {
-            lowestSA.push({ index: i, value: dataSantaAna[i] });
-        }
+        if (dataSantaAna[i] !== null) lowestSA.push({ index: i, value: dataSantaAna[i] });
     }
     lowestSA.sort(function(a, b) { return a.value - b.value; });
-    lowestSA = lowestSA.slice(0, 2); // Tomar los 2 más bajos
+    lowestSA = lowestSA.slice(0, 2);
 
     for (var i = 0; i < dataSantaElena.length; i++) {
-        if (dataSantaElena[i] !== null) {
-            lowestSE.push({ index: i, value: dataSantaElena[i] });
-        }
+        if (dataSantaElena[i] !== null) lowestSE.push({ index: i, value: dataSantaElena[i] });
     }
     lowestSE.sort(function(a, b) { return a.value - b.value; });
-    lowestSE = lowestSE.slice(0, 2); // Tomar los 2 más bajos
+    lowestSE = lowestSE.slice(0, 2);
 
     var labelFlagsSA = Array(dataSantaAna.length).fill(false);
     var labelFlagsSE = Array(dataSantaElena.length).fill(false);
@@ -4817,12 +4844,12 @@ function renderTablaPromedios(container, lista) {
                 {
                     label: "Santa Ana",
                     data: dataSantaAna,
-                    borderColor: "#0D6EFD", // Línea siempre Azul
+                    borderColor: "#0D6EFD", 
                     backgroundColor: "#0D6EFD",
                     borderWidth: 2,
                     tension: 0.3,
                     spanGaps: true,
-                    pointBackgroundColor: bgColorsSA, // Puntos dinámicos (Verde/Rojo)
+                    pointBackgroundColor: bgColorsSA, 
                     pointBorderColor: "#FFFFFF",
                     pointBorderWidth: 2,
                     pointRadius: 5,
@@ -4831,12 +4858,12 @@ function renderTablaPromedios(container, lista) {
                 {
                     label: "Santa Elena",
                     data: dataSantaElena,
-                    borderColor: "#28A745", // Línea siempre Verde
+                    borderColor: "#28A745", 
                     backgroundColor: "#28A745",
                     borderWidth: 2,
                     tension: 0.3,
                     spanGaps: true,
-                    pointBackgroundColor: bgColorsSE, // Puntos dinámicos (Verde/Rojo)
+                    pointBackgroundColor: bgColorsSE, 
                     pointBorderColor: "#FFFFFF",
                     pointBorderWidth: 2,
                     pointRadius: 5,
@@ -4856,7 +4883,6 @@ function renderTablaPromedios(container, lista) {
                         usePointStyle: true, 
                         pointStyle: 'line',
                         generateLabels: function(chart) {
-                            // Forzar a la leyenda a usar el color de la LÍNEA
                             const labels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
                             labels.forEach(label => {
                                 label.fillStyle = chart.data.datasets[label.datasetIndex].borderColor;
@@ -4868,20 +4894,17 @@ function renderTablaPromedios(container, lista) {
                 },
                 datalabels: { 
                     display: function(ctx) {
-                        // Mostrar solo en los 2 puntos más bajos de cada serie
                         if (ctx.datasetIndex === 0 && labelFlagsSA[ctx.dataIndex]) return true;
                         if (ctx.datasetIndex === 1 && labelFlagsSE[ctx.dataIndex]) return true;
                         return false;
                     },
                     align: function(ctx) {
-                        // Santa Ana arriba, Santa Elena abajo
                         return ctx.datasetIndex === 0 ? 'top' : 'bottom';
                     },
                     anchor: 'center',
                     offset: 10,
                     backgroundColor: 'rgba(255, 255, 255, 0.95)',
                     color: function(ctx) {
-                        // El texto es azul para Santa Ana, verde para Santa Elena
                         return ctx.datasetIndex === 0 ? '#0D6EFD' : '#28A745';
                     },
                     borderColor: function(ctx) { 
@@ -4921,74 +4944,74 @@ function renderTablaPromedios(container, lista) {
     });
 
     // --- GUARDAR DATOS PARA EL BOTÓN DE WHATSAPP ---
-var totalEncuestasSA = 0;
-var totalEncuestasSE = 0;
-var horasEnMetaSA = 0;
-var horasFueraMetaSA = 0;
-var notasBajasSA = [];
+    var totalEncuestasSA = 0;
+    var totalEncuestasSE = 0;
+    var horasEnMetaSA = 0;
+    var horasFueraMetaSA = 0;
+    var notasBajasSA = [];
+    
+    var horasEnMetaSE = 0;
+    var horasFueraMetaSE = 0;
+    var notasBajasSE = [];
 
-var horasEnMetaSE = 0;
-var horasFueraMetaSE = 0;
-var notasBajasSE = [];
-
-// Recorremos los datos agrupados para sumar encuestas y contar horas
-for (var i = 0; i < keys.length; i++) {
-    var d = datosPorPeriodo[keys[i]];
-    totalEncuestasSA += d.santaAna.total;
-    totalEncuestasSE += d.santaElena.total;
-}
-
-// Evaluamos las horas de Santa Ana
-for (var i = 0; i < dataSantaAna.length; i++) {
-    var valor = dataSantaAna[i];
-    if (valor !== null) {
-        if (valor >= 75) {
-            horasEnMetaSA++;
-        } else {
-            horasFueraMetaSA++;
-            // Extraemos solo la hora del label (ej. "12:00" -> "12")
-            var horaStr = labels[i] ? labels[i].split(':')[0] : "00";
-            notasBajasSA.push({ valor: valor, hora: horaStr });
+    // Para que el total de encuestas coincida con el gráfico principal
+    for (var i = 0; i < filasFiltradasCache.length; i++) {
+        var f = filasFiltradasCache[i];
+        var siteUpper = String(f.site).toUpperCase();
+        if (siteUpper.indexOf("SANTA ANA") !== -1) {
+            totalEncuestasSA++;
+        } else if (siteUpper.indexOf("SANTA ELENA") !== -1) {
+            totalEncuestasSE++;
         }
     }
-}
 
-// Evaluamos las horas de Santa Elena
-for (var i = 0; i < dataSantaElena.length; i++) {
-    var valor = dataSantaElena[i];
-    if (valor !== null) {
-        if (valor >= 75) {
-            horasEnMetaSE++;
-        } else {
-            horasFueraMetaSE++;
-            var horaStr = labels[i] ? labels[i].split(':')[0] : "00";
-            notasBajasSE.push({ valor: valor, hora: horaStr });
+    // Evaluamos TODAS las horas ahora
+    for (var i = 0; i < dataSantaAna.length; i++) {
+        var valor = dataSantaAna[i];
+        if (valor !== null) {
+            if (valor >= 75) {
+                horasEnMetaSA++;
+            } else {
+                horasFueraMetaSA++;
+                var horaStr = labels[i] ? labels[i].split(':')[0] : "00";
+                notasBajasSA.push({ valor: valor, hora: horaStr });
+            }
         }
     }
-}
 
-// Ordenamos las notas bajas de menor a mayor y tomamos solo 2
-notasBajasSA.sort(function(a, b) { return a.valor - b.valor; });
-notasBajasSA = notasBajasSA.slice(0, 2);
-
-notasBajasSE.sort(function(a, b) { return a.valor - b.valor; });
-notasBajasSE = notasBajasSE.slice(0, 2);
-
-// Guardamos todo en la variable global
-datosEvolucionSitesParaWA = {
-    santaAna: {
-        totalEncuestas: totalEncuestasSA,
-        enMeta: horasEnMetaSA,
-        fueraMeta: horasFueraMetaSA,
-        peoresNotas: notasBajasSA
-    },
-    santaElena: {
-        totalEncuestas: totalEncuestasSE,
-        enMeta: horasEnMetaSE,
-        fueraMeta: horasFueraMetaSE,
-        peoresNotas: notasBajasSE
+    for (var i = 0; i < dataSantaElena.length; i++) {
+        var valor = dataSantaElena[i];
+        if (valor !== null) {
+            if (valor >= 75) {
+                horasEnMetaSE++;
+            } else {
+                horasFueraMetaSE++;
+                var horaStr = labels[i] ? labels[i].split(':')[0] : "00";
+                notasBajasSE.push({ valor: valor, hora: horaStr });
+            }
+        }
     }
-};
+
+    notasBajasSA.sort(function(a, b) { return a.valor - b.valor; });
+    notasBajasSA = notasBajasSA.slice(0, 2);
+
+    notasBajasSE.sort(function(a, b) { return a.valor - b.valor; });
+    notasBajasSE = notasBajasSE.slice(0, 2);
+
+    datosEvolucionSitesParaWA = {
+        santaAna: {
+            totalEncuestas: totalEncuestasSA,
+            enMeta: horasEnMetaSA,
+            fueraMeta: horasFueraMetaSA,
+            peoresNotas: notasBajasSA
+        },
+        santaElena: {
+            totalEncuestas: totalEncuestasSE,
+            enMeta: horasEnMetaSE,
+            fueraMeta: horasFueraMetaSE,
+            peoresNotas: notasBajasSE
+        }
+    };
 }
 
     function crearGauge(canvasEl, valor, color) {
