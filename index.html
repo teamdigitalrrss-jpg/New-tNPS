@@ -6085,11 +6085,82 @@ if (btnExportarExcel) {
 
     // --- AQUÍ TERMINA EL CÓDIGO QUE DEBES PEGAR ---
 
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", cargarLicencias);
-    else cargarLicencias();
+    // Cargar SheetJS con alternativas antes de leer Licencias.xlsx.
+    function iniciarLicenciasConXLSX() {
+        if (typeof XLSX !== 'undefined') { cargarLicencias(); return; }
+        var fuentes = [
+            'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
+            'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+            'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'
+        ];
+        var indice = 0;
+        function probar() {
+            if (typeof XLSX !== 'undefined') { cargarLicencias(); return; }
+            if (indice >= fuentes.length) {
+                licenciasStatusEl.className = 'licencias-status error';
+                licenciasStatusEl.textContent = '❌ No se pudo cargar el lector Excel (XLSX). Revisa el acceso a los CDN.';
+                return;
+            }
+            licenciasStatusEl.className = 'licencias-status pending';
+            licenciasStatusEl.textContent = '⏳ Conectando lector Excel (' + (indice + 1) + '/' + fuentes.length + ')...';
+            var script = document.createElement('script');
+            script.src = fuentes[indice++];
+            script.onload = function() { if (typeof XLSX !== 'undefined') cargarLicencias(); else probar(); };
+            script.onerror = probar;
+            document.head.appendChild(script);
+        }
+        probar();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarLicenciasConXLSX);
+    else iniciarLicenciasConXLSX();
 
 })();
 </script>
 
+
+<style>
+/* Mantener visible el acceso flotante a los reportes */
+#btnUpload.btn-floating { position:fixed !important; right:24px !important; bottom:24px !important; z-index:10050 !important; display:inline-flex !important; visibility:visible !important; }
+@media(max-width:640px){#btnUpload.btn-floating{right:12px !important;bottom:12px !important;padding:12px 16px !important;}}
+</style>
+<script>
+/* Solo reubica secciones existentes: no modifica cálculos, eventos ni filtros. */
+(function(){
+ function ordenarPaneles(){
+  var principal=document.querySelector('.container > .card');
+  if(!principal)return;
+  var nombres=['chartDiario','gaugesRow','chartLinealSites','chartPieSkills','chartReincidencia','chartDetractores','top5MejoresContainer','encuestasTableContainer','commentTableContainer','chartTopAsesores','chartRecuperacion','chartAlertas'];
+  var paneles=nombres.map(function(id){var el=document.getElementById(id);return el&&el.closest('.charts-row-1, .charts-row-2');});
+  if(paneles.some(function(el){return !el;}))return;
+  // El reporte general va dentro de la tarjeta tNPS por Site.
+  var general=document.getElementById('btnGenerarWA');
+  var siteCard=document.getElementById('gaugesRow').closest('.chart-card');
+  if(general&&siteCard){
+   var areaGeneral=document.createElement('div');
+   areaGeneral.style.cssText='display:flex;justify-content:flex-end;gap:10px;margin-top:15px;padding-top:15px;border-top:1px solid var(--border);';
+   areaGeneral.appendChild(general);siteCard.appendChild(areaGeneral);
+  }
+  // Reporte Reincidentes dentro de su propia tarjeta, debajo del gráfico.
+  var reincidentes=document.getElementById('btnGenerarWAReincidentes');
+  var caidasCard=document.getElementById('chartReincidencia').closest('.chart-card');
+  if(reincidentes&&caidasCard){
+   var areaReincidentes=document.createElement('div');
+   areaReincidentes.style.cssText='display:flex;justify-content:flex-end;gap:10px;margin-top:15px;padding-top:15px;border-top:1px solid var(--border);';
+   areaReincidentes.appendChild(reincidentes);caidasCard.appendChild(areaReincidentes);
+  }
+  // Mover únicamente los contenedores de gráficos, manteniendo todos sus controles.
+  paneles.forEach(function(panel){principal.appendChild(panel);});
+  // Los banners de filtros deben seguir antes de los gráficos.
+  var stats=principal.querySelector('.stats');
+  var periodo=document.getElementById('filtroPeriodoBanner');
+  if(stats&&periodo)stats.insertAdjacentElement('afterend',periodo);
+  // Forzar el botón flotante como hijo de body para evitar recortes por contenedores.
+  var upload=document.getElementById('btnUpload');
+  if(upload)document.body.appendChild(upload);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ordenarPaneles);
+ else ordenarPaneles();
+})();
+</script>
 </body>
 </html>
