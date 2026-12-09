@@ -990,14 +990,95 @@
     background-color: #333333;
 }
 
-    </style>
+    
+/* =============================================================
+   CLARO EL SALVADOR | Renovación visual corporativa
+   Solo presentación. Se preservan cálculos, filtros y eventos JS.
+   ============================================================= */
+:root {
+  --primary: #E32636;
+  --primary-dark: #BE1E2D;
+  --primary-soft: #FFF1F2;
+  --dark: #20252C;
+  --text: #192332;
+  --text-muted: #697586;
+  --border: #DFE3E8;
+  --bg: #F0F1F3;
+  --shadow-sm: 0 2px 5px rgba(22,34,48,.045);
+  --shadow-md: 0 4px 16px rgba(22,34,48,.075);
+  --shadow-lg: 0 18px 48px rgba(22,34,48,.22);
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+body { background:var(--bg); color:var(--text); }
+.app-header { background:#fff; border-bottom:3px solid var(--primary); padding:13px 24px; box-shadow:0 2px 12px rgba(18,27,40,.04); }
+.app-header-inner { justify-content:flex-start; max-width:1400px; min-height:55px; }
+.brand { text-align:left; gap:18px; }
+.brand-logo { display:block; height:48px; width:auto; max-width:160px; object-fit:contain; flex-shrink:0; }
+.brand-divider { width:1px; height:39px; background:#DDE1E5; flex-shrink:0; }
+.brand-text h1 { color:#192332; font-size:21px; font-weight:750; letter-spacing:-.35px; }
+.brand-text p { color:#6B7788; font-size:11px; letter-spacing:.55px; margin-top:4px; }
+.container { padding-top:26px; padding-bottom:48px; }
+.card { background:#fff; border:1px solid #E1E4E8; box-shadow:var(--shadow-md); padding:24px; }
+.toolbar { gap:14px; padding-bottom:20px; margin-bottom:20px; }
+.toolbar-left { gap:10px; }
+.multiselect { width:185px; }
+.multiselect-header { min-height:38px; border-color:#DCE1E6; border-radius:7px; box-shadow:0 1px 2px rgba(0,0,0,.02); }
+.multiselect-header:hover, .multiselect.open .multiselect-header { border-color:var(--primary); }
+.multiselect-options { border-radius:9px; box-shadow:0 12px 30px rgba(0,0,0,.12); }
+.multiselect-item input[type="checkbox"] { accent-color:var(--primary); }
+.switch-container { background:#F8F9FA; border-color:#E1E4E8; }
+.switch-container.active { background:var(--primary-soft); }
+.switch-container.active .switch { background:var(--primary); }
+.switch-container.active .switch-label { color:var(--primary-dark); }
+.licencias-status.ok { background:#E8F5EC; }
+.stats { gap:14px; margin-bottom:22px; }
+.stat { border-left:4px solid var(--primary); padding:15px 18px; border-radius:9px; box-shadow:var(--shadow-sm); }
+.stat-label { color:#697586; letter-spacing:.3px; }
+.stat-value { font-size:24px; margin-top:4px; color:#182231; }
+.chart-card { background:#FCFCFD; border:1px solid #E2E5E9; border-radius:11px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,.025); }
+.chart-card-header { margin-bottom:16px; }
+.chart-title { color:#172230; letter-spacing:.35px; }
+.chart-title::before { background:var(--primary); }
+.view-switch { background:#F0F1F3; }
+.view-switch button.active { background:var(--primary); color:#fff; box-shadow:0 2px 5px rgba(227,38,54,.18); }
+.view-switch button:hover:not(.active) { color:var(--primary-dark); }
+.top5-filters select:focus, .top5-filters input[type="date"]:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(227,38,54,.10); }
+.btn-upload, .btn-copy, .btn-copy-sm { background:var(--primary); color:#fff; box-shadow:0 3px 9px rgba(227,38,54,.19); }
+.btn-upload:hover, .btn-copy:hover, .btn-copy-sm:hover { background:var(--primary-dark); }
+.btn-floating { box-shadow:0 10px 26px rgba(227,38,54,.30) !important; }
+.btn-floating:hover { box-shadow:0 14px 32px rgba(227,38,54,.38) !important; background:var(--primary-dark) !important; }
+.progress-spinner { border-color:rgba(227,38,54,.22); border-top-color:var(--primary); }
+.progress-bar-fill { background:linear-gradient(90deg,var(--primary),var(--primary-dark)); box-shadow:0 0 8px rgba(227,38,54,.22); }
+.filtro-asesor-banner:not([style*="background:"]) { background:#FFF1F2; border-color:#F6BEC4; border-left-color:var(--primary); color:#8D1D2A; }
+.filtro-asesor-btn { background:var(--primary); color:#fff; }
+.filtro-asesor-btn:hover { background:var(--primary-dark); }
+.modal-header { background:#20252C; border-bottom-color:var(--primary); }
+.modal-table thead th, .top5-table thead th, .comment-table thead th, .encuestas-table thead th, .fechas-table thead th { background:#252A31; }
+.top5-table thead th, .modal-table thead th { border-bottom-color:var(--primary); }
+.comment-table tbody tr:hover, .encuestas-table tbody tr:hover, .top5-table tbody tr:hover { background:#FFF4F5; }
+.btn-upload:focus-visible, .btn-copy:focus-visible, .btn-copy-sm:focus-visible, .view-switch button:focus-visible, .multiselect-header:focus-visible { outline:3px solid rgba(227,38,54,.3); outline-offset:2px; }
+@media(max-width:640px) {
+ .app-header { padding:12px 16px; }
+ .brand { gap:11px; }
+ .brand-logo { height:38px; max-width:110px; }
+ .brand-divider { height:34px; }
+ .brand-text h1 { font-size:16px; }
+ .brand-text p { font-size:9px; }
+ .multiselect { width:min(100%,220px); }
+ .card { padding:15px; }
+ .chart-card { padding:13px; }
+}
+</style>
 </head>
 <body>
 
     <header class="app-header">
         <div class="app-header-inner">
             <div class="brand">
-                <div class="brand-icon">📊</div>
+                <img class="brand-logo" src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro" height="48">
+                <div class="brand-divider" aria-hidden="true"></div>
                 <div class="brand-text">
                     <h1>Comportamiento tNPS</h1>
                     <p>Análisis de encuestas y categorías</p>
